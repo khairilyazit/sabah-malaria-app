@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1b4332" />
+  <meta name="theme-color" content="#143d2c" />
   <title>Sabah Malaria Control - House Locator</title>
 
+  <!-- Relative Web App Manifest for GitHub Pages PWA installation -->
   <link rel="manifest" href="./manifest.json" />
+
+  <!-- Leaflet 1.9.4 Stylesheet -->
   <link
     rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
@@ -14,27 +17,42 @@
 
   <style>
     /* =========================================================
-       1. BASE STYLES & THEME VARIABLES
+       1. DESIGN TOKENS & BASE STYLES
        ========================================================= */
     :root {
-      --primary: #1b4332;
-      --primary-light: #2d6a4f;
-      --accent: #2b6cb0;
-      --warning: #dd6b20;
-      --danger: #c53030;
-      --purple: #6b46c1;
-      --bg: #f4f6f8;
-      --border: #d9e2ec;
-      --text: #102a43;
-      --muted: #52606d;
-      --header-h: 56px;
-      --gps-bar-h: 34px;
-      --nav-h: 60px;
+      --primary: #143d2c;
+      --primary-hover: #0e2c20;
+      --primary-light: #1f6346;
+      --primary-soft: #ecfdf5;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --teal: #0d9488;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --purple: #6d28d9;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.24);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --header-h: 58px;
+      --gps-bar-h: 36px;
+      --nav-h: 62px;
     }
 
     * {
       box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
     }
 
     body {
@@ -45,59 +63,102 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* =========================================================
-       2. LOGIN SCREEN OVERLAY (SUPABASE AUTH)
+       2. LOGIN OVERLAY (SUPABASE AUTH + DEMO PREVIEW OPTION)
        ========================================================= */
     #loginOverlay {
       position: fixed;
       inset: 0;
-      background: linear-gradient(145deg, #1b4332 0%, #2d6a4f 100%);
+      background: linear-gradient(145deg, #0e2c20 0%, #1b513a 55%, #123c2c 100%);
       z-index: 3000;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow-y: auto;
     }
 
     .login-box {
-      background: #ffffff;
+      background: var(--surface);
       width: 100%;
-      max-width: 390px;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      max-width: 410px;
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .login-brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .login-box h1 {
-      margin: 0 0 4px 0;
-      font-size: 1.3rem;
+      margin: 0;
+      font-size: 1.2rem;
       color: var(--primary);
+      line-height: 1.2;
     }
 
     .login-error {
       color: var(--danger);
-      font-size: 0.82rem;
-      margin-top: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      margin-top: 10px;
       display: none;
       font-weight: 600;
     }
 
-    .config-warning {
-      background: #fefcbf;
-      border: 1px solid #d69e2e;
-      color: #744210;
-      padding: 10px;
-      border-radius: 6px;
+    .config-notice {
+      background: var(--warning-soft);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
       font-size: 0.78rem;
-      margin-top: 10px;
+      margin-top: 12px;
       display: none;
-      line-height: 1.4;
+      line-height: 1.45;
+    }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 8px 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
     }
 
     /* =========================================================
-       3. TOP HEADER BAR + LIVE GPS STATUS BANNER
+       3. TOP HEADER BAR & LIVE GPS STATUS BANNER
        ========================================================= */
     header {
       height: var(--header-h);
@@ -107,35 +168,48 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
       z-index: 1000;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    .header-title-wrap {
+      min-width: 0;
     }
 
     header h1 {
       margin: 0;
       font-size: 0.96rem;
+      font-weight: 700;
       line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     header small {
       display: block;
-      font-size: 0.68rem;
-      opacity: 0.88;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.84);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-right {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .status-pill {
       font-size: 0.7rem;
-      font-weight: bold;
-      padding: 4px 8px;
+      font-weight: 700;
+      padding: 4px 9px;
       border-radius: 999px;
-      background: #2f855a;
+      background: #15803d;
       color: #ffffff;
       white-space: nowrap;
     }
@@ -149,11 +223,17 @@
       margin: 0;
       padding: 5px 9px;
       font-size: 0.72rem;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      border-radius: 6px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: var(--radius-sm);
       color: #ffffff;
       white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.24);
     }
 
     .btn-header.has-pending {
@@ -161,10 +241,11 @@
       border-color: #ffffff;
     }
 
+    /* Clean Live GPS Status Banner: Accuracy (m) + Signal Quality */
     #gpsBanner {
       min-height: var(--gps-bar-h);
-      background: #102a43;
-      color: #f0f4f8;
+      background: #0f172a;
+      color: #f1f5f9;
       padding: 4px 12px;
       display: flex;
       align-items: center;
@@ -172,7 +253,7 @@
       gap: 8px;
       font-size: 0.75rem;
       flex-shrink: 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       z-index: 999;
     }
 
@@ -187,42 +268,43 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #9fb3c8;
+      background: #94a3b8;
       display: inline-block;
       flex-shrink: 0;
     }
 
-    .gps-dot.strong { background: #38a169; box-shadow: 0 0 6px #38a169; }
-    .gps-dot.fair   { background: #dd6b20; box-shadow: 0 0 6px #dd6b20; }
-    .gps-dot.weak   { background: #e53e3e; box-shadow: 0 0 6px #e53e3e; }
+    .gps-dot.strong { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .gps-dot.fair   { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .gps-dot.weak   { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
     .gps-quality-tag {
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.68rem;
-      font-weight: bold;
-      background: #334e68;
+      font-weight: 700;
+      background: #334155;
       color: #ffffff;
     }
 
-    .gps-quality-tag.strong { background: #2f855a; }
-    .gps-quality-tag.fair   { background: #c05621; }
-    .gps-quality-tag.weak   { background: #c53030; }
+    .gps-quality-tag.strong { background: #15803d; }
+    .gps-quality-tag.fair   { background: #b45309; }
+    .gps-quality-tag.weak   { background: #b91c1c; }
 
     .btn-gps-toggle {
       width: auto;
       margin: 0;
-      padding: 3px 8px;
-      font-size: 0.68rem;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 3px 9px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 5px;
       color: #ffffff;
       white-space: nowrap;
     }
 
     /* =========================================================
-       4. WORKSPACE & DESKTOP SIDEBAR SWITCHER
+       4. WORKSPACE LAYOUT (DESKTOP SIDEBAR + FULL MAP)
        ========================================================= */
     .workspace {
       flex: 1;
@@ -245,25 +327,28 @@
     #desktopTabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 5px;
       background: #e2e8f0;
       padding: 4px;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       flex-shrink: 0;
     }
 
     .desk-tab-btn {
       margin: 0;
-      padding: 7px 6px;
+      padding: 8px 6px;
       font-size: 0.8rem;
+      font-weight: 700;
       background: transparent;
-      color: var(--text);
-      border-radius: 6px;
+      color: var(--text-secondary);
+      border-radius: 7px;
+      transition: all 0.15s ease;
     }
 
     .desk-tab-btn.active {
       background: var(--primary);
       color: #ffffff;
+      box-shadow: var(--shadow-sm);
     }
 
     body[data-sidebar="summary"] #formPanel,
@@ -293,48 +378,52 @@
       z-index: 800;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      max-width: 220px;
+      gap: 5px;
+      max-width: 230px;
     }
 
     .btn-offline-cache {
-      background: rgba(27, 67, 50, 0.94);
+      background: rgba(20, 61, 44, 0.94);
       color: #ffffff;
-      border: 1px solid #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 0.78rem;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow-md);
       width: auto;
       margin: 0;
     }
 
     .cache-status {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       color: var(--text);
-      font-size: 0.72rem;
-      padding: 4px 8px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 5px 9px;
       border-radius: 6px;
       display: none;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
     }
 
     .map-legend {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       padding: 8px 10px;
       border-radius: 8px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      box-shadow: var(--shadow-md);
       font-size: 0.72rem;
-      line-height: 1.5;
+      line-height: 1.55;
       color: var(--text);
+      border: 1px solid var(--border);
     }
 
     .legend-row {
       display: flex;
       align-items: center;
       gap: 6px;
+      font-weight: 500;
     }
 
     .legend-dot {
@@ -342,48 +431,51 @@
       height: 10px;
       border-radius: 50%;
       display: inline-block;
-      border: 1px solid #ffffff;
+      border: 1.5px solid #ffffff;
       box-shadow: 0 0 2px rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
     }
 
     /* =========================================================
-       5. CARDS, FORMS & SUMMARY DASHBOARD STYLES
+       5. CARDS, SUMMARY DASHBOARD & FORM CONTROLS
        ========================================================= */
     .card {
-      background: #ffffff;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: var(--radius-md);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
     }
 
     .card h2 {
-      margin: 0 0 6px 0;
-      font-size: 1rem;
+      margin: 0 0 4px 0;
+      font-size: 1.02rem;
       color: var(--text);
     }
 
     .helper-text {
-      margin: 0 0 8px 0;
+      margin: 0 0 10px 0;
       font-size: 0.8rem;
       color: var(--muted);
+      line-height: 1.4;
     }
 
     .gps-warn-box {
       display: none;
       margin-top: 8px;
-      padding: 8px 10px;
-      background: #fffbeb;
+      padding: 9px 11px;
+      background: var(--warning-soft);
       border: 1px solid #f59e0b;
-      border-left: 4px solid #d97706;
-      border-radius: 6px;
+      border-left: 4px solid var(--warning);
+      border-radius: var(--radius-sm);
       color: #92400e;
       font-size: 0.78rem;
       line-height: 1.4;
     }
 
-    /* NEW: Date Filter Box inside Summary Dashboard */
+    /* Summary Dashboard */
     .period-filter-box {
-      background: #f8fafc;
+      background: var(--surface-muted);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
@@ -392,14 +484,13 @@
 
     .period-filter-box label {
       margin-top: 0;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
     }
 
     .period-sub-inputs {
       margin-top: 8px;
     }
 
-    /* Summary Dashboard KPI Cards & Kampung Breakdown */
     .kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -408,7 +499,7 @@
     }
 
     .kpi-box {
-      background: #f8fafc;
+      background: var(--surface-muted);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
@@ -416,21 +507,21 @@
     }
 
     .kpi-box.highlight-green {
-      background: #f0fdf4;
+      background: var(--primary-soft);
       border-color: #86efac;
     }
 
     .kpi-value {
-      font-size: 1.2rem;
+      font-size: 1.22rem;
       font-weight: 800;
       color: var(--primary);
       line-height: 1.2;
     }
 
     .kpi-label {
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
       font-weight: 600;
     }
 
@@ -445,10 +536,10 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      background: #eff6ff;
+      background: var(--accent-soft);
       border: 1px solid #bfdbfe;
       border-radius: 8px;
-      padding: 8px 6px;
+      padding: 9px 6px;
       text-align: center;
       margin-bottom: 12px;
     }
@@ -456,21 +547,26 @@
     .net-totals-bar strong {
       display: block;
       font-size: 1.05rem;
-      color: #1e40af;
+      color: #1e3a8a;
     }
 
     .net-totals-bar span {
       font-size: 0.68rem;
-      color: #3b82f6;
+      color: #2563eb;
       font-weight: 600;
     }
 
     .kampung-card {
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       margin-top: 8px;
-      background: #ffffff;
+      background: var(--surface);
+      transition: border-color 0.15s ease;
+    }
+
+    .kampung-card:hover {
+      border-color: var(--border-strong);
     }
 
     .kampung-header {
@@ -489,12 +585,13 @@
     .btn-view-kampung {
       width: auto;
       margin: 0;
-      padding: 4px 8px;
+      padding: 5px 9px;
       font-size: 0.72rem;
       background: #e2e8f0;
       color: var(--text);
-      border-radius: 5px;
-      font-weight: 600;
+      border-radius: 6px;
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     .spray-progress-row {
@@ -503,7 +600,7 @@
       font-size: 0.76rem;
       color: #0f766e;
       font-weight: 600;
-      margin-top: 6px;
+      margin-top: 7px;
     }
 
     .progress-track {
@@ -517,20 +614,22 @@
 
     .progress-fill {
       height: 100%;
-      background: #0d9488;
+      background: var(--teal);
       border-radius: 999px;
+      transition: width 0.25s ease;
     }
 
     .kampung-nets-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
       border-radius: 6px;
       padding: 6px 4px;
       text-align: center;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
+      color: var(--muted);
     }
 
     .kampung-nets-grid strong {
@@ -539,42 +638,61 @@
       color: var(--text);
     }
 
-    /* Form inputs & buttons */
+    /* Form Controls */
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 600;
       margin-top: 10px;
-      color: #334e68;
+      color: var(--text-secondary);
     }
 
     input, select, textarea, button {
       width: 100%;
-      padding: 10px;
+      padding: 10px 11px;
       margin-top: 4px;
-      border: 1px solid #bcccdc;
-      border-radius: 6px;
-      font-size: 0.95rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(31, 99, 70, 0.14);
     }
 
     button {
       background: var(--primary-light);
       color: #ffffff;
       border: none;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
       margin-top: 10px;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      opacity: 0.93;
     }
 
     button:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     .btn-gps { background: var(--accent); }
     .btn-import { background: var(--purple); }
     .btn-export { background: var(--warning); }
-    .btn-secondary { background: #627d98; }
+    .btn-secondary { background: #475569; }
+    .btn-danger { background: var(--danger); }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary-light);
+    }
 
     .two-col {
       display: flex;
@@ -587,7 +705,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      background: #f8fafc;
+      background: var(--surface-muted);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px;
@@ -617,10 +735,10 @@
       align-items: center;
       gap: 10px;
       margin-top: 0;
-      padding: 9px 10px;
-      border: 1px solid #cbd5e1;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
-      background: #f8fafc;
+      background: var(--surface-muted);
       cursor: pointer;
       font-weight: 600;
       font-size: 0.85rem;
@@ -649,19 +767,21 @@
     }
 
     .house-item {
-      border-bottom: 1px solid #e4e7eb;
-      padding: 10px 4px;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 6px;
       cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.12s ease;
     }
 
     .house-item:last-child { border-bottom: none; }
-    .house-item:hover { background: #f0f4f8; }
+    .house-item:hover { background: var(--surface-muted); }
 
     .house-meta {
       font-size: 0.78rem;
       color: var(--muted);
       margin-top: 4px;
-      line-height: 1.35;
+      line-height: 1.38;
     }
 
     .badge-row {
@@ -677,39 +797,130 @@
       border-radius: 12px;
       font-size: 0.68rem;
       color: #ffffff;
-      font-weight: bold;
+      font-weight: 700;
     }
 
-    .badge-sprayed { background: #0d9488; }
-    .badge-nets { background: #2b6cb0; }
-    .badge-followup { background: #dd6b20; }
-    .badge-pending { background: #e53e3e; }
+    .badge-sprayed { background: var(--teal); }
+    .badge-nets { background: var(--accent); }
+    .badge-followup { background: var(--warning); }
+    .badge-pending { background: var(--danger); }
     .badge-nogps { background: #64748b; }
 
+    /* Toast Banner */
     #toast {
       position: fixed;
       top: calc(var(--header-h) + var(--gps-bar-h) + 10px);
       left: 50%;
       transform: translateX(-50%);
-      background: #102a43;
+      background: #0f172a;
       color: #ffffff;
       padding: 10px 16px;
       border-radius: 8px;
-      font-size: 0.85rem;
-      z-index: 2500;
+      font-size: 0.84rem;
+      font-weight: 500;
+      z-index: 3500;
       display: none;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow-md);
       text-align: center;
-      max-width: 90%;
+      max-width: 92%;
     }
 
     /* =========================================================
-       6. MOBILE BOTTOM NAVIGATION (4 TABS ON PHONES)
+       6. CUSTOM IN-APP MODALS (REPLACES alert/confirm/prompt)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 4000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 6px 0;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .modal-body-text {
+      margin: 0 0 12px 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .modal-actions button {
+      width: auto;
+      margin-top: 0;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+    }
+
+    .deploy-file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-muted);
+      margin-top: 8px;
+    }
+
+    .deploy-file-row strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .deploy-file-row small {
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .deploy-file-row button {
+      width: auto;
+      margin: 0;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       7. MOBILE BOTTOM NAVIGATION (4 TABS ON PHONES)
        ========================================================= */
     #mobile-nav {
       display: none;
       height: var(--nav-h);
-      background: #ffffff;
+      background: var(--surface);
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -720,18 +931,20 @@
       border-radius: 0;
       background: transparent;
       color: var(--muted);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
+      font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 2px;
       padding: 6px 2px;
     }
 
     .nav-btn.active {
       color: var(--primary);
       border-top: 3px solid var(--primary);
-      background: #f0fdf4;
+      background: var(--primary-soft);
     }
 
     @media (max-width: 768px) {
@@ -764,16 +977,28 @@
 </head>
 <body class="view-map" data-sidebar="summary">
 
-  <!-- LOGIN OVERLAY (SUPABASE AUTH) -->
+  <!-- =========================================================
+       LOGIN OVERLAY (SUPABASE AUTH + OFFLINE DEMO OPTION)
+       ========================================================= -->
   <div id="loginOverlay">
     <div class="login-box">
-      <h1>Sabah Malaria Control</h1>
-      <p class="helper-text">Sign in with your Supabase team account</p>
+      <div class="login-brand">
+        <div class="login-brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>Sabah Malaria Control</h1>
+          <p class="helper-text" style="margin:2px 0 0 0;">Offline-Ready House Locator &amp; Summary</p>
+        </div>
+      </div>
 
-      <div class="config-warning" id="configWarning">
-        <strong>Setup Required:</strong> Open <code>index.html</code> and paste your
-        <strong>SUPABASE_URL</strong> and <strong>SUPABASE_PUBLISHABLE_KEY</strong>
-        in Step 1 of the script, then upload to GitHub Pages.
+      <div class="config-notice" id="configNotice">
+        <strong>Supabase Keys Not Set Yet:</strong> Click <strong>Files &amp; Supabase Setup</strong>
+        below to paste your Project URL &amp; Publishable Key, or click <strong>Open Local Preview Mode</strong>
+        to test everything immediately on this device.
       </div>
 
       <form id="loginForm">
@@ -796,25 +1021,37 @@
         />
 
         <div class="login-error" id="loginError"></div>
-        <button type="submit" id="loginSubmitBtn">Sign In</button>
+        <button type="submit" id="loginSubmitBtn">Sign In to Team Database</button>
       </form>
+
+      <div class="login-divider">or</div>
+
+      <button type="button" class="btn-outline" id="demoModeBtn" style="margin-top:4px;">
+        Open Local Preview / Demo Mode
+      </button>
+      <button type="button" class="btn-secondary" id="loginDeployBtn" style="margin-top:8px; font-size:0.82rem; padding:8px;">
+        Files &amp; Supabase Setup (Download sw.js / manifest / SQL)
+      </button>
     </div>
   </div>
 
-  <!-- TOP HEADER -->
+  <!-- =========================================================
+       TOP HEADER & LIVE GPS ACCURACY BANNER
+       ========================================================= -->
   <header>
-    <div>
+    <div class="header-title-wrap">
       <h1>Sabah Malaria Control</h1>
       <small id="loggedInLabel">Not signed in</small>
     </div>
     <div class="header-right">
       <button type="button" class="btn-header" id="syncBtn">Sync</button>
+      <button type="button" class="btn-header" id="deployBtn" title="Download sw.js, manifest.json &amp; supabase_setup.sql">Files</button>
       <span id="onlineBadge" class="status-pill">Online</span>
       <button type="button" class="btn-header" id="logoutBtn">Logout</button>
     </div>
   </header>
 
-  <!-- LIVE GPS STATUS BANNER -->
+  <!-- Live GPS Status Banner: Accuracy in meters + Signal Quality -->
   <div id="gpsBanner">
     <div class="gps-info-group">
       <span id="gpsDot" class="gps-dot"></span>
@@ -824,27 +1061,28 @@
     <button type="button" class="btn-gps-toggle" id="gpsToggleBtn">GPS: ON</button>
   </div>
 
-  <div id="toast"></div>
+  <!-- Toast Banner -->
+  <div id="toast" role="status" aria-live="polite"></div>
 
-  <!-- MAIN WORKSPACE -->
+  <!-- =========================================================
+       MAIN WORKSPACE (SIDEBAR + INTERACTIVE MAP)
+       ========================================================= -->
   <div class="workspace">
 
-    <!-- SIDEBAR -->
     <aside id="sidebar">
 
-      <!-- DESKTOP SIDEBAR TAB SWITCHER -->
+      <!-- Desktop Sidebar Switcher -->
       <div id="desktopTabs">
         <button type="button" class="desk-tab-btn active" id="deskTabSummary">Summary</button>
         <button type="button" class="desk-tab-btn" id="deskTabForm">+ Add House</button>
         <button type="button" class="desk-tab-btn" id="deskTabList">Houses</button>
       </div>
 
-      <!-- PANEL 1: SUMMARY DASHBOARD (WITH DATE FILTERING) -->
+      <!-- PANEL 1: SUMMARY DASHBOARD WITH DATE FILTERING -->
       <section class="card" id="summaryPanel">
         <h2>Program Summary Dashboard</h2>
         <p class="helper-text">Filter totals all-time, by spray month, or by date range.</p>
 
-        <!-- NEW: Date / Month Filter Controls -->
         <div class="period-filter-box">
           <label for="summaryPeriodMode">Report Period</label>
           <select id="summaryPeriodMode">
@@ -853,13 +1091,11 @@
             <option value="RANGE">Custom Spray Date Range</option>
           </select>
 
-          <!-- Shown when "By Spray Month" is selected -->
           <div id="summaryMonthWrap" class="period-sub-inputs" style="display:none;">
             <label for="summaryMonth" style="margin-top:6px;">Spray Month</label>
             <input type="month" id="summaryMonth" />
           </div>
 
-          <!-- Shown when "Custom Spray Date Range" is selected -->
           <div id="summaryRangeWrap" class="period-sub-inputs" style="display:none;">
             <div class="two-col">
               <div>
@@ -874,7 +1110,6 @@
           </div>
         </div>
 
-        <!-- Overall House & Spray Totals -->
         <div class="kpi-grid">
           <div class="kpi-box">
             <div class="kpi-value" id="sumTotalHouses">0</div>
@@ -882,11 +1117,10 @@
           </div>
           <div class="kpi-box highlight-green">
             <div class="kpi-value" id="sumTotalSprayed">0 (0%)</div>
-            <div class="kpi-label" id="labelTotalSprayed">Sprayed Houses (IRS)</div>
+            <div class="kpi-label" id="labelTotalSprayed">Sprayed Houses (All-Time)</div>
           </div>
         </div>
 
-        <!-- Overall Bed Nets by Size -->
         <div class="section-mini-label" id="netsBarLabel">All-Time Bed Nets Given</div>
         <div class="net-totals-bar">
           <div>
@@ -917,10 +1151,10 @@
         <div id="kampungSummaryList" style="margin-top:6px;"></div>
       </section>
 
-      <!-- PANEL 2: ADD / EDIT HOUSE FORM (WITH KAMPUNG AUTOCOMPLETE) -->
+      <!-- PANEL 2: ADD / EDIT HOUSE FORM -->
       <section class="card" id="formPanel">
         <h2 id="formTitle">Add / Pin a House</h2>
-        <p class="helper-text">Works offline! Changes sync to PostgreSQL when online.</p>
+        <p class="helper-text">Works offline! Changes sync automatically when online.</p>
 
         <form id="houseForm">
           <input type="hidden" id="editRecordId" value="" />
@@ -936,7 +1170,6 @@
             </div>
           </div>
 
-          <!-- NEW: Connected to <datalist id="kampungOptions"> for consistent Kampung names -->
           <label for="district">District / Village (Kampung)</label>
           <input
             type="text"
@@ -963,9 +1196,10 @@
             Use My Current GPS Location
           </button>
 
+          <!-- Gentle inline GPS accuracy warning (> 20m) -->
           <div id="gpsWarnBox" class="gps-warn-box"></div>
 
-          <!-- MULTIPLE NET SIZES -->
+          <!-- Multiple Net Sizes (Single, Double, Family only) -->
           <label>Bed Nets Given by Size (LLIN)</label>
           <div class="three-col">
             <div>
@@ -993,7 +1227,7 @@
             </div>
           </div>
 
-          <!-- COMBINED CONTROL PROGRAM STATUS -->
+          <!-- Combined Control Program Statuses -->
           <label>Control Program Status (Tick all that apply)</label>
           <div class="status-group">
             <label class="check-card">
@@ -1023,7 +1257,7 @@
         </form>
       </section>
 
-      <!-- PANEL 3: SEARCH, CSV IMPORT/EXPORT & HOUSE LIST -->
+      <!-- PANEL 3: HOUSE LIST, SEARCH & CSV IMPORT/EXPORT -->
       <section class="card" id="listPanel">
         <h2>Tracked Houses (<span id="houseCount">0</span>)</h2>
 
@@ -1080,6 +1314,87 @@
     <button type="button" class="nav-btn" id="tabSummary"><span>Summary</span></button>
   </nav>
 
+  <!-- =========================================================
+       CUSTOM IN-APP MODALS (NO alert / confirm / prompt)
+       ========================================================= -->
+
+  <!-- 1. Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="confirmModalTitle">Confirm Action</h3>
+      <p class="modal-body-text" id="confirmModalMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="confirmCancelBtn">Cancel</button>
+        <button type="button" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Input Modal (used for Default Kampung during 3-column CSV import) -->
+  <div class="modal-backdrop" id="inputModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="inputModalTitle">Enter Information</h3>
+      <p class="modal-body-text" id="inputModalMessage"></p>
+      <input type="text" id="inputModalField" list="kampungOptions" autocomplete="off" />
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="inputCancelBtn">Cancel</button>
+        <button type="button" id="inputOkBtn">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Rebuild & Deployment Kit Modal (Download sw.js, manifest.json, SQL & Set Supabase Keys) -->
+  <div class="modal-backdrop" id="deployModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Project Files &amp; Supabase Setup</h3>
+      <p class="helper-text" style="margin-bottom:10px;">
+        Download the companion files for GitHub Pages and Supabase PostgreSQL, or save your Supabase keys for this browser.
+      </p>
+
+      <div class="deploy-file-row">
+        <div>
+          <strong>sw.js (v10)</strong>
+          <small>Offline Service Worker + Esri tile caching</small>
+        </div>
+        <button type="button" id="dlSwBtn">Download</button>
+      </div>
+
+      <div class="deploy-file-row">
+        <div>
+          <strong>manifest.json</strong>
+          <small>Mobile Home Screen PWA configuration</small>
+        </div>
+        <button type="button" id="dlManifestBtn">Download</button>
+      </div>
+
+      <div class="deploy-file-row">
+        <div>
+          <strong>supabase_setup.sql</strong>
+          <small>PostgreSQL schema, grants &amp; RLS policies</small>
+        </div>
+        <button type="button" id="dlSqlBtn">Download</button>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0 10px 0;" />
+
+      <strong style="font-size:0.86rem;">Supabase Connection Settings</strong>
+      <p class="helper-text" style="margin-top:2px;">
+        For GitHub Pages, paste these directly into Step 1 of <code>index.html</code>, or save them here to test immediately.
+      </p>
+
+      <label for="cfgSupabaseUrl">Supabase Project URL</label>
+      <input type="url" id="cfgSupabaseUrl" placeholder="https://your-project.supabase.co" />
+
+      <label for="cfgSupabaseKey">Supabase Publishable Key (sb_publishable_...)</label>
+      <input type="text" id="cfgSupabaseKey" placeholder="sb_publishable_..." />
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="closeDeployBtn">Close</button>
+        <button type="button" id="saveSupabaseCfgBtn">Save &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Load Leaflet 1.9.4 + Supabase JS v2 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1087,14 +1402,15 @@
   <script>
     /* =========================================================
        STEP 1: SUPABASE CONNECTION & ADJUSTABLE SETTINGS
-       REMEMBER: Paste your own Supabase URL & Publishable Key!
+       Paste your Supabase URL & Publishable Key here before
+       uploading index.html to GitHub Pages!
+       (NEVER paste your Secret sb_secret_... key here.)
        ========================================================= */
-    const SUPABASE_URL = "https://xfvmqpgyjxqaffswfhnc.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hbGXUby0VA9XWNa9g7I6EQ_IXTMFLzm";
+    const DEFAULT_SUPABASE_URL = "https://xfvmqpgyjxqaffswfhnc.supabase.co";
+    const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hbGXUby0VA9XWNa9g7I6EQ_IXTMFLzm";
     const USERNAME_EMAIL_DOMAIN = "sabah-malaria.local";
 
-    // Optional starter Kampungs shown in the autocomplete dropdown even before houses are added.
-    // Feel free to add or edit your team's common Sabah Kampungs here!
+    // Optional starter Kampungs shown in the autocomplete dropdown
     const DEFAULT_KAMPUNGS = [
       "Kg. Limbahau, Papar",
       "Kg. Benoni, Papar",
@@ -1104,44 +1420,195 @@
     // Summary Dashboard sort order: "houses" (most active first) or "name" (A to Z)
     const SUMMARY_SORT_BY = "houses";
 
-    // GPS Signal & Warning Thresholds (in meters)
-    const GPS_STRONG_MAX_METERS = 10;      // 10m or less = Strong (Green)
-    const GPS_FAIR_MAX_METERS = 30;        // 11m to 30m  = Fair (Orange); >30m = Weak (Red)
-    const GPS_WARN_THRESHOLD_METERS = 20;  // Gentle warning if pinning via GPS worse than 20m
+    // GPS Signal Quality & Gentle Pre-Save Warning Thresholds (in meters)
+    const GPS_STRONG_MAX_METERS = 10;      // <= 10m: Green Strong
+    const GPS_FAIR_MAX_METERS = 30;        // 11m - 30m: Orange Fair; > 30m: Red Weak
+    const GPS_WARN_THRESHOLD_METERS = 20;  // Gentle warning if GPS accuracy > 20m
 
-    // Map & Local Storage settings
+    // Default Sabah Map Center & Storage Keys
     const SABAH_CENTER = [5.7333, 115.9333]; // Papar, Sabah
     const DEFAULT_ZOOM = 9;
     const STORAGE_KEY = "sabah_malaria_houses_supabase_v1";
     const SYNC_QUEUE_KEY = "sabah_malaria_sync_queue_v1";
     const LAST_USER_KEY = "sabah_malaria_last_user";
+    const CFG_URL_KEY = "sabah_malaria_cfg_url";
+    const CFG_KEY_KEY = "sabah_malaria_cfg_key";
     const TILE_CACHE_NAME = "sabah-malaria-tiles-v1";
     const MAX_OFFLINE_TILES_PER_TAP = 150;
 
-    // Pin Priority: Follow-up (Orange) stays highest priority
+    // Pin Color Priority: Follow-up (Orange) stays highest priority
     const PIN_COLORS = {
       BOTH: "#15803d",
       SPRAYED: "#0d9488",
-      NETS: "#2b6cb0",
-      FOLLOWUP: "#dd6b20",
-      PENDING: "#e53e3e"
+      NETS: "#2563eb",
+      FOLLOWUP: "#d97706",
+      PENDING: "#dc2626"
     };
 
-    const isSupabaseConfigured =
-      SUPABASE_URL.startsWith("https://") &&
-      !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_SUPABASE");
+    // Starter sample records used ONLY in Local Preview / Demo Mode when storage is empty
+    const DEMO_SAMPLE_HOUSES = [
+      {
+        record_id: "rec_demo_1",
+        house_id: "SBH-001",
+        resident_name: "En. Jamil bin Osman",
+        district: "Kg. Limbahau, Papar",
+        lat: 5.7333,
+        lng: 115.9333,
+        net_single: 1,
+        net_double: 2,
+        net_family: 1,
+        occupant_count: 6,
+        spray_date: new Date().toISOString().slice(0, 10),
+        is_sprayed: true,
+        nets_given: true,
+        needs_followup: false,
+        notes: "Sprayed and issued mixed net sizes.",
+        updated_by: "demo_officer",
+        updated_at: new Date().toISOString()
+      },
+      {
+        record_id: "rec_demo_2",
+        house_id: "SBH-002",
+        resident_name: "Pn. Maria Thomas",
+        district: "Kg. Benoni, Papar",
+        lat: 5.6890,
+        lng: 115.9220,
+        net_single: 0,
+        net_double: 2,
+        net_family: 0,
+        occupant_count: 4,
+        spray_date: null,
+        is_sprayed: false,
+        nets_given: true,
+        needs_followup: true,
+        notes: "Nets issued; revisit needed for IRS spraying.",
+        updated_by: "demo_officer",
+        updated_at: new Date().toISOString()
+      },
+      {
+        record_id: "rec_demo_3",
+        house_id: "SBH-003",
+        resident_name: "En. Linus G.",
+        district: "Kg. Beringgis, Papar",
+        lat: null,
+        lng: null,
+        net_single: 1,
+        net_double: 0,
+        net_family: 1,
+        occupant_count: 5,
+        spray_date: null,
+        is_sprayed: false,
+        nets_given: true,
+        needs_followup: false,
+        notes: "Imported from 3-column CSV - needs GPS pin in field.",
+        updated_by: "demo_officer",
+        updated_at: new Date().toISOString()
+      }
+    ];
 
-    const sbClient = isSupabaseConfigured && window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
-      : null;
+    // Resolve Supabase credentials (Code constants take priority, falling back to saved browser config)
+    let activeSupabaseUrl = DEFAULT_SUPABASE_URL.startsWith("https://")
+      ? DEFAULT_SUPABASE_URL
+      : (localStorage.getItem(CFG_URL_KEY) || "");
+    let activeSupabaseKey = !DEFAULT_SUPABASE_PUBLISHABLE_KEY.includes("YOUR_SUPABASE")
+      ? DEFAULT_SUPABASE_PUBLISHABLE_KEY
+      : (localStorage.getItem(CFG_KEY_KEY) || "");
 
-    // Pre-fill the month picker to the current year and month (e.g., "2026-11")
-    const now = new Date();
-    const defaultMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    document.getElementById("summaryMonth").value = defaultMonthStr;
+    let sbClient = null;
+    let isDemoMode = false;
+
+    function rebuildSupabaseClient() {
+      const valid =
+        activeSupabaseUrl.startsWith("https://") &&
+        activeSupabaseKey.length > 15 &&
+        !activeSupabaseKey.includes("YOUR_SUPABASE");
+
+      try {
+        sbClient = valid && window.supabase
+          ? window.supabase.createClient(activeSupabaseUrl, activeSupabaseKey)
+          : null;
+      } catch (err) {
+        console.error("Supabase init error:", err);
+        sbClient = null;
+      }
+      return Boolean(sbClient);
+    }
+
+    rebuildSupabaseClient();
+
+    // Default the month picker to the current year & month (YYYY-MM)
+    const nowDate = new Date();
+    document.getElementById("summaryMonth").value =
+      `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, "0")}`;
 
     /* =========================================================
-       STEP 2: LOCAL CACHE & OFFLINE SYNC QUEUE
+       STEP 2: CUSTOM MODAL HELPERS (ZERO alert/confirm/prompt)
+       ========================================================= */
+    function showConfirmModal(title, message, okLabel = "Confirm", isDanger = false) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        const okBtn = document.getElementById("confirmOkBtn");
+        const cancelBtn = document.getElementById("confirmCancelBtn");
+
+        document.getElementById("confirmModalTitle").textContent = title;
+        document.getElementById("confirmModalMessage").textContent = message;
+        okBtn.textContent = okLabel;
+        okBtn.className = isDanger ? "btn-danger" : "";
+
+        const cleanup = (result) => {
+          modal.classList.remove("open");
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          resolve(result);
+        };
+
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+        modal.classList.add("open");
+      });
+    }
+
+    function showInputModal(title, message, defaultValue = "") {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("inputModal");
+        const field = document.getElementById("inputModalField");
+        const okBtn = document.getElementById("inputOkBtn");
+        const cancelBtn = document.getElementById("inputCancelBtn");
+
+        document.getElementById("inputModalTitle").textContent = title;
+        document.getElementById("inputModalMessage").textContent = message;
+        field.value = defaultValue;
+
+        const cleanup = (value) => {
+          modal.classList.remove("open");
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          field.removeEventListener("keydown", onKey);
+          resolve(value);
+        };
+
+        const onOk = () => cleanup(field.value);
+        const onCancel = () => cleanup(null);
+        const onKey = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            cleanup(field.value);
+          }
+        };
+
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+        field.addEventListener("keydown", onKey);
+        modal.classList.add("open");
+        setTimeout(() => field.focus(), 60);
+      });
+    }
+
+    /* =========================================================
+       STEP 3: LOCAL CACHE & OFFLINE SYNC QUEUE
        ========================================================= */
     function loadJSON(key, fallback) {
       try {
@@ -1158,8 +1625,12 @@
     let isSyncing = false;
 
     function saveLocalState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(houses));
-      localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(syncQueue));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(houses));
+        localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(syncQueue));
+      } catch (err) {
+        console.error("LocalStorage save error:", err);
+      }
       updateSyncButton();
     }
 
@@ -1167,6 +1638,7 @@
       return "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
     }
 
+    // Maps JS object cleanly to PostgreSQL column types (empty DATE must be null)
     function toSqlRow(h) {
       return {
         record_id: h.record_id,
@@ -1190,6 +1662,10 @@
     }
 
     function queueOperation(op) {
+      if (isDemoMode) {
+        saveLocalState();
+        return;
+      }
       syncQueue = syncQueue.filter((item) => item.record_id !== op.record_id);
       syncQueue.push(op);
       saveLocalState();
@@ -1197,7 +1673,10 @@
 
     function updateSyncButton() {
       const btn = document.getElementById("syncBtn");
-      if (isSyncing) {
+      if (isDemoMode) {
+        btn.textContent = "Local";
+        btn.classList.remove("has-pending");
+      } else if (isSyncing) {
         btn.textContent = "Syncing...";
         btn.classList.remove("has-pending");
       } else if (syncQueue.length > 0) {
@@ -1210,6 +1689,12 @@
     }
 
     async function syncWithSupabase(showFeedback = false) {
+      if (isDemoMode) {
+        if (showFeedback) {
+          showToast("Running in Local Preview Mode. Open 'Files' to connect Supabase.");
+        }
+        return;
+      }
       if (!sbClient || !navigator.onLine || isSyncing || !currentUser) {
         if (showFeedback && !navigator.onLine) {
           showToast("Offline: changes are safely saved on your phone.");
@@ -1274,7 +1759,7 @@
     }
 
     /* =========================================================
-       STEP 3: INITIALIZE ESRI MAP, LAYERS & LEGEND
+       STEP 4: INITIALIZE ESRI MAP, LAYERS & LEGEND
        ========================================================= */
     const ESRI_URLS = {
       street: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
@@ -1282,55 +1767,65 @@
       topo: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
     };
 
-    const streetMap = L.tileLayer(ESRI_URLS.street, { maxZoom: 19, attribution: "Tiles &copy; Esri" });
-    const satelliteMap = L.tileLayer(ESRI_URLS.satellite, { maxZoom: 19, attribution: "Tiles &copy; Esri, Maxar" });
-    const topoMap = L.tileLayer(ESRI_URLS.topo, { maxZoom: 19, attribution: "Tiles &copy; Esri" });
-
+    let map = null;
+    let markerLayer = null;
+    let userGpsLayer = null;
+    let tempClickMarker = null;
     let activeTileUrl = ESRI_URLS.street;
 
-    const map = L.map("map", {
-      center: SABAH_CENTER,
-      zoom: DEFAULT_ZOOM,
-      layers: [streetMap]
-    });
+    try {
+      const streetMap = L.tileLayer(ESRI_URLS.street, { maxZoom: 19, attribution: "Tiles &copy; Esri" });
+      const satelliteMap = L.tileLayer(ESRI_URLS.satellite, { maxZoom: 19, attribution: "Tiles &copy; Esri, Maxar" });
+      const topoMap = L.tileLayer(ESRI_URLS.topo, { maxZoom: 19, attribution: "Tiles &copy; Esri" });
 
-    L.control.layers({
-      "Street Map": streetMap,
-      "Satellite View": satelliteMap,
-      "Topographic": topoMap
-    }).addTo(map);
+      map = L.map("map", {
+        center: SABAH_CENTER,
+        zoom: DEFAULT_ZOOM,
+        layers: [streetMap]
+      });
 
-    const legend = L.control({ position: "bottomright" });
-    legend.onAdd = function () {
-      const div = L.DomUtil.create("div", "map-legend");
-      div.innerHTML = `
-        <div class="legend-row"><span class="legend-dot" style="background:${PIN_COLORS.BOTH}"></span> Sprayed + Nets</div>
-        <div class="legend-row"><span class="legend-dot" style="background:${PIN_COLORS.SPRAYED}"></span> Sprayed Only</div>
-        <div class="legend-row"><span class="legend-dot" style="background:${PIN_COLORS.NETS}"></span> Nets Only</div>
-        <div class="legend-row"><span class="legend-dot" style="background:${PIN_COLORS.FOLLOWUP}"></span> Follow-up</div>
-        <div class="legend-row"><span class="legend-dot" style="background:${PIN_COLORS.PENDING}"></span> Pending</div>
-      `;
-      return div;
-    };
-    legend.addTo(map);
+      L.control.layers({
+        "Street Map": streetMap,
+        "Satellite View": satelliteMap,
+        "Topographic": topoMap
+      }).addTo(map);
 
-    map.on("baselayerchange", (e) => {
-      if (e.name === "Satellite View") activeTileUrl = ESRI_URLS.satellite;
-      else if (e.name === "Topographic") activeTileUrl = ESRI_URLS.topo;
-      else activeTileUrl = ESRI_URLS.street;
-    });
+      const legend = L.control({ position: "bottomright" });
+      legend.onAdd = function () {
+        const div = L.DomUtil.create("div", "map-legend");
+        div.innerHTML = `
+          <div class="legend-row"><span class="legend-dot" style="background:${PIN_COLORS.BOTH}"></span> Sprayed + Nets</div>
+          <div class="legend-row"><span class="legend-dot" style="background:${PIN_COLORS.SPRAYED}"></span> Sprayed Only</div>
+          <div class="legend-row"><span class="legend-dot" style="background:${PIN_COLORS.NETS}"></span> Nets Only</div>
+          <div class="legend-row"><span class="legend-dot" style="background:${PIN_COLORS.FOLLOWUP}"></span> Follow-up</div>
+          <div class="legend-row"><span class="legend-dot" style="background:${PIN_COLORS.PENDING}"></span> Pending</div>
+        `;
+        return div;
+      };
+      legend.addTo(map);
 
-    const markerLayer = L.layerGroup().addTo(map);
-    const userGpsLayer = L.layerGroup().addTo(map);
-    let tempClickMarker = null;
+      map.on("baselayerchange", (e) => {
+        if (e.name === "Satellite View") activeTileUrl = ESRI_URLS.satellite;
+        else if (e.name === "Topographic") activeTileUrl = ESRI_URLS.topo;
+        else activeTileUrl = ESRI_URLS.street;
+      });
+
+      markerLayer = L.layerGroup().addTo(map);
+      userGpsLayer = L.layerGroup().addTo(map);
+    } catch (err) {
+      console.error("Map initialization failed:", err);
+      document.getElementById("map").innerHTML =
+        `<div style="padding:20px; color:#dc2626;">Map library failed to load. Check internet connection.</div>`;
+    }
 
     /* =========================================================
-       STEP 4: LIVE GPS BANNER & ACCURACY WARNING TRACKER
+       STEP 5: LIVE GPS BANNER & ACCURACY WARNING TRACKER
        ========================================================= */
     let gpsWatchId = null;
     let gpsEnabledByUser = true;
     let latestGps = null;
 
+    // Tracks how the form coordinates were entered ("gps", "map", "manual", "existing", or null)
     let coordsSource = null;
     let capturedGpsAccuracy = null;
 
@@ -1345,7 +1840,7 @@
         const rounded = Math.round(capturedGpsAccuracy);
         warnBox.innerHTML =
           `<strong>Low GPS Accuracy (&plusmn;${rounded} m):</strong> ` +
-          `This is above the ${GPS_WARN_THRESHOLD_METERS} m target. ` +
+          `Above the ${GPS_WARN_THRESHOLD_METERS} m target. ` +
           `Step into a clearer area and tap <em>Use My Current GPS Location</em> again, or save anyway.`;
         warnBox.style.display = "block";
       } else {
@@ -1361,18 +1856,18 @@
 
       accText.textContent = text;
       tag.textContent = qualityLabel;
-
       dot.className = "gps-dot" + (qualityClass ? " " + qualityClass : "");
       tag.className = "gps-quality-tag" + (qualityClass ? " " + qualityClass : "");
     }
 
     function updateLiveUserMarker(lat, lng, accuracy) {
+      if (!userGpsLayer) return;
       userGpsLayer.clearLayers();
 
       L.circle([lat, lng], {
         radius: accuracy,
-        color: "#3182ce",
-        fillColor: "#63b3ed",
+        color: "#2563eb",
+        fillColor: "#60a5fa",
         fillOpacity: 0.16,
         weight: 1
       }).addTo(userGpsLayer);
@@ -1444,7 +1939,7 @@
       }
       if (showPausedLabel) {
         setGpsBannerState("GPS: Paused", "Off", "");
-        userGpsLayer.clearLayers();
+        if (userGpsLayer) userGpsLayer.clearLayers();
       }
     }
 
@@ -1470,7 +1965,7 @@
     });
 
     /* =========================================================
-       STEP 5: SUPABASE AUTHENTICATION
+       STEP 6: SUPABASE AUTHENTICATION & LOCAL PREVIEW MODE
        ========================================================= */
     function formatDisplayUser(email) {
       if (!email) return "Not signed in";
@@ -1478,40 +1973,61 @@
       return email.endsWith(suffix) ? email.replace(suffix, "") : email;
     }
 
-    function setLoggedInState(email) {
+    function setLoggedInState(email, demoFlag = false) {
       const overlay = document.getElementById("loginOverlay");
       const label = document.getElementById("loggedInLabel");
+      isDemoMode = demoFlag;
 
       if (email) {
         currentUser = formatDisplayUser(email);
-        localStorage.setItem(LAST_USER_KEY, currentUser);
+        if (!demoFlag) {
+          localStorage.setItem(LAST_USER_KEY, currentUser);
+        }
         overlay.style.display = "none";
-        label.textContent = "Officer: " + currentUser;
-        setTimeout(() => map.invalidateSize(), 150);
+        label.textContent = demoFlag
+          ? "Preview Mode (On-Device)"
+          : "Officer: " + currentUser;
+
+        // Pre-load realistic Sabah sample houses in Preview Mode if local storage is empty
+        if (demoFlag && houses.length === 0) {
+          houses = DEMO_SAMPLE_HOUSES.map((h) => ({ ...h }));
+          saveLocalState();
+          renderApp();
+        }
+
+        updateSyncButton();
+        if (map) setTimeout(() => map.invalidateSize(), 150);
         startGpsWatch();
       } else {
         currentUser = null;
         localStorage.removeItem(LAST_USER_KEY);
         overlay.style.display = "flex";
         label.textContent = "Not signed in";
+        updateSyncButton();
         stopGpsWatch(true);
       }
     }
 
     async function initAuth() {
-      if (!isSupabaseConfigured) {
-        document.getElementById("configWarning").style.display = "block";
-        document.getElementById("loginSubmitBtn").disabled = true;
+      const notice = document.getElementById("configNotice");
+      const submitBtn = document.getElementById("loginSubmitBtn");
+
+      if (!sbClient) {
+        notice.style.display = "block";
+        submitBtn.disabled = true;
         return;
       }
+
+      notice.style.display = "none";
+      submitBtn.disabled = false;
 
       try {
         const { data } = await sbClient.auth.getSession();
         if (data && data.session && data.session.user) {
-          setLoggedInState(data.session.user.email);
+          setLoggedInState(data.session.user.email, false);
           syncWithSupabase(false);
         } else {
-          setLoggedInState(null);
+          setLoggedInState(null, false);
         }
       } catch {
         if (currentUser) {
@@ -1544,7 +2060,7 @@
           errorBox.style.display = "block";
         } else if (data && data.user) {
           event.target.reset();
-          setLoggedInState(data.user.email);
+          setLoggedInState(data.user.email, false);
           showToast("Signed in! Syncing shared houses...");
           await syncWithSupabase(true);
         }
@@ -1553,21 +2069,29 @@
         errorBox.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Sign In";
+        btn.textContent = "Sign In to Team Database";
       }
     });
 
+    document.getElementById("demoModeBtn").addEventListener("click", () => {
+      setLoggedInState("demo_officer", true);
+      showToast("Preview Mode active — data saves locally on this device.");
+    });
+
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      if (syncQueue.length > 0) {
-        const proceed = confirm(
-          `You have ${syncQueue.length} unsynced offline change(s). Log out anyway?`
+      if (!isDemoMode && syncQueue.length > 0) {
+        const proceed = await showConfirmModal(
+          "Unsynced Offline Changes",
+          `You have ${syncQueue.length} unsynced change(s) waiting for internet.\n\nLog out anyway?`,
+          "Logout Anyway",
+          true
         );
         if (!proceed) return;
       }
-      if (sbClient) {
+      if (sbClient && !isDemoMode) {
         await sbClient.auth.signOut().catch(() => {});
       }
-      setLoggedInState(null);
+      setLoggedInState(null, false);
     });
 
     document.getElementById("syncBtn").addEventListener("click", () => {
@@ -1575,7 +2099,7 @@
     });
 
     /* =========================================================
-       STEP 6: KAMPUNG AUTOCOMPLETE & HELPER FUNCTIONS
+       STEP 7: KAMPUNG AUTOCOMPLETE & HELPER FUNCTIONS
        ========================================================= */
     function escapeHtml(text) {
       const div = document.createElement("div");
@@ -1583,7 +2107,6 @@
       return div.innerHTML;
     }
 
-    // Builds a deduplicated dictionary of known Kampung names (case-insensitive)
     function getKnownKampungMap() {
       const known = {};
       DEFAULT_KAMPUNGS.forEach((name) => {
@@ -1599,7 +2122,7 @@
       return known;
     }
 
-    // Keeps Kampung names consistent (reuses existing casing if a match exists)
+    // Standardizes casing & extra spaces so Kampung groups never split accidentally
     function normalizeKampungName(rawInput) {
       const cleaned = String(rawInput || "").trim().replace(/\s+/g, " ");
       if (!cleaned) return "Sabah";
@@ -1607,7 +2130,6 @@
       return known[cleaned.toLowerCase()] || cleaned;
     }
 
-    // Populates <datalist id="kampungOptions"> in the Add/Edit House form
     function updateKampungAutocomplete() {
       const datalist = document.getElementById("kampungOptions");
       const sortedNames = Object.values(getKnownKampungMap()).sort((a, b) =>
@@ -1699,14 +2221,13 @@
         setDesktopSidebar(viewName);
       }
 
-      if (viewName === "map") {
+      if (viewName === "map" && map) {
         setTimeout(() => map.invalidateSize(), 150);
       }
     }
 
     /* =========================================================
-       STEP 7: SUMMARY DASHBOARD WITH DATE FILTERING
-       Supports All-Time, By Spray Month, and Custom Date Range
+       STEP 8: SUMMARY DASHBOARD WITH DATE FILTERING
        ========================================================= */
     function getSummaryFilterConfig() {
       const mode = document.getElementById("summaryPeriodMode").value;
@@ -1724,25 +2245,20 @@
       return { mode, monthVal, startVal, endVal, periodLabel };
     }
 
-    // Checks if a house's spray_date falls inside the selected month or custom range
     function matchesSummaryPeriod(house, cfg) {
       if (cfg.mode === "ALL") return true;
-
-      // Date-filtered modes look at sprayed houses with a recorded spray_date (YYYY-MM-DD)
       if (!house.is_sprayed || !house.spray_date) return false;
-      const d = house.spray_date.trim();
 
+      const d = house.spray_date.trim();
       if (cfg.mode === "MONTH") {
         if (!cfg.monthVal) return true;
         return d.startsWith(cfg.monthVal);
       }
-
       if (cfg.mode === "RANGE") {
         if (cfg.startVal && d < cfg.startVal) return false;
         if (cfg.endVal && d > cfg.endVal) return false;
         return true;
       }
-
       return true;
     }
 
@@ -1764,8 +2280,8 @@
         if (!kampungMap[key]) {
           kampungMap[key] = {
             name: cleanName,
-            registeredHouses: 0, // Total houses registered in this Kampung overall
-            matchedHouses: 0,    // Houses matching the selected date filter
+            registeredHouses: 0,
+            matchedHouses: 0,
             sprayedHouses: 0,
             singleNets: 0,
             doubleNets: 0,
@@ -1803,16 +2319,13 @@
         totalFamily += f;
       });
 
-      // When filtering by date, hide Kampungs that had zero activity in that period
       let kampungList = Object.values(kampungMap);
       if (isDateFiltered) {
         kampungList = kampungList.filter((k) => k.matchedHouses > 0);
       }
 
       kampungList.sort((a, b) => {
-        if (SUMMARY_SORT_BY === "name") {
-          return a.name.localeCompare(b.name);
-        }
+        if (SUMMARY_SORT_BY === "name") return a.name.localeCompare(b.name);
         return b.matchedHouses - a.matchedHouses || a.name.localeCompare(b.name);
       });
 
@@ -1829,14 +2342,13 @@
       };
     }
 
-    window.filterByKampung = function (encodedName) {
-      const name = decodeURIComponent(encodedName);
+    function filterByKampung(name) {
       document.getElementById("searchInput").value = name === "Unspecified Kampung" ? "" : name;
       document.getElementById("statusFilter").value = "ALL";
       renderApp();
       switchMobileView("list");
       showToast("Showing houses in " + name);
-    };
+    }
 
     function renderSummary() {
       const stats = getKampungStats();
@@ -1844,7 +2356,6 @@
         ? Math.round((stats.totalSprayed / stats.totalRegisteredHouses) * 100)
         : 0;
 
-      // Update labels dynamically based on All-Time vs Date-Filtered mode
       document.getElementById("sumTotalHouses").textContent = stats.totalRegisteredHouses;
       document.getElementById("sumTotalSprayed").textContent = `${stats.totalSprayed} (${overallPct}%)`;
 
@@ -1876,7 +2387,7 @@
       if (visibleKampungs.length === 0) {
         listEl.innerHTML = stats.isDateFiltered
           ? `<p class="helper-text">No houses sprayed in this selected period.</p>`
-          : `<p class="helper-text">No Kampung records match yet.</p>`;
+          : `<p class="helper-text">No Kampung records yet. Add a house or import a CSV.</p>`;
         return;
       }
 
@@ -1885,7 +2396,6 @@
           ? Math.round((k.sprayedHouses / k.registeredHouses) * 100)
           : 0;
         const kampungTotalNets = k.singleNets + k.doubleNets + k.familyNets;
-        const encoded = encodeURIComponent(k.name);
         const sprayLabel = stats.isDateFiltered
           ? `Sprayed in Period: ${k.sprayedHouses} / ${k.registeredHouses} houses`
           : `Sprayed Houses: ${k.sprayedHouses} / ${k.registeredHouses}`;
@@ -1896,14 +2406,12 @@
           <div class="kampung-header">
             <div>
               <div class="kampung-title">${escapeHtml(k.name)}</div>
-              <small style="color:#627d98;">
+              <small style="color:#64748b;">
                 ${k.registeredHouses} registered &bull; ${k.occupants} occupant(s)
                 ${k.needsGps > 0 ? ` &bull; ${k.needsGps} needs GPS` : ""}
               </small>
             </div>
-            <button type="button" class="btn-view-kampung" onclick="filterByKampung('${encoded}')">
-              View Houses
-            </button>
+            <button type="button" class="btn-view-kampung">View Houses</button>
           </div>
 
           <div class="spray-progress-row">
@@ -1921,11 +2429,15 @@
             <div><strong style="color:#1e40af;">${kampungTotalNets}</strong>Total Nets</div>
           </div>
         `;
+
+        card.querySelector(".btn-view-kampung").addEventListener("click", () => {
+          filterByKampung(k.name);
+        });
+
         listEl.appendChild(card);
       });
     }
 
-    // Show/hide Month vs Range date pickers when Report Period dropdown changes
     document.getElementById("summaryPeriodMode").addEventListener("change", (e) => {
       const mode = e.target.value;
       document.getElementById("summaryMonthWrap").style.display = mode === "MONTH" ? "block" : "none";
@@ -1938,7 +2450,7 @@
     });
 
     /* =========================================================
-       STEP 8: RENDER MAP MARKERS & HOUSE LIST
+       STEP 9: RENDER MAP MARKERS & HOUSE LIST
        ========================================================= */
     function createMarker(house) {
       const marker = L.circleMarker([house.lat, house.lng], {
@@ -1952,31 +2464,41 @@
 
       const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${house.lat},${house.lng}`;
 
-      marker.bindPopup(`
-        <strong>${escapeHtml(house.house_id)} — ${escapeHtml(house.resident_name)}</strong><br/>
+      // Build popup as DOM element so Edit/Delete buttons attach cleanly without inline JS
+      const popupEl = document.createElement("div");
+      popupEl.innerHTML = `
+        <strong>${escapeHtml(house.house_id)} — ${escapeHtml(house.resident_name)}</strong>
         <div class="badge-row" style="margin:4px 0 6px 0;">${buildStatusBadges(house)}</div>
         <b>Location:</b> ${escapeHtml(house.district || "Unspecified")}<br/>
         <b>Nets:</b> ${escapeHtml(formatNetsSummary(house))}<br/>
         <b>Occupants:</b> ${escapeHtml(String(house.occupant_count ?? 0))}<br/>
         <b>Spray Date:</b> ${escapeHtml(house.spray_date || "Not sprayed yet")}<br/>
         <b>Notes:</b> ${escapeHtml(house.notes || "None")}<br/>
-        <small>GPS: ${house.lat.toFixed(5)}, ${house.lng.toFixed(5)} | By: ${escapeHtml(house.updated_by || "-")}</small><br/>
+        <small>GPS: ${house.lat.toFixed(5)}, ${house.lng.toFixed(5)} | By: ${escapeHtml(house.updated_by || "-")}</small>
         <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;">
           <a href="${googleMapsUrl}" target="_blank" rel="noopener"
-             style="padding:5px 8px; background:#2b6cb0; color:#fff; text-decoration:none; border-radius:4px; font-size:0.78rem;">
+             style="padding:5px 8px; background:#2563eb; color:#fff; text-decoration:none; border-radius:4px; font-size:0.78rem; font-weight:600;">
             Navigate
           </a>
-          <button onclick="startEditHouse('${escapeHtml(house.record_id)}')"
-             style="width:auto; margin:0; padding:5px 8px; background:#2d6a4f; font-size:0.78rem;">
+          <button type="button" class="popup-edit-btn"
+             style="width:auto; margin:0; padding:5px 8px; background:#1f6346; font-size:0.78rem;">
             Edit
           </button>
-          <button onclick="deleteHouse('${escapeHtml(house.record_id)}')"
-             style="width:auto; margin:0; padding:5px 8px; background:#c53030; font-size:0.78rem;">
+          <button type="button" class="popup-del-btn"
+             style="width:auto; margin:0; padding:5px 8px; background:#dc2626; font-size:0.78rem;">
             Delete
           </button>
         </div>
-      `);
+      `;
 
+      popupEl.querySelector(".popup-edit-btn").addEventListener("click", () => {
+        startEditHouse(house.record_id);
+      });
+      popupEl.querySelector(".popup-del-btn").addEventListener("click", () => {
+        deleteHouse(house.record_id);
+      });
+
+      marker.bindPopup(popupEl);
       return marker;
     }
 
@@ -1985,10 +2507,9 @@
       const filter = document.getElementById("statusFilter").value;
       const houseListEl = document.getElementById("houseList");
 
-      markerLayer.clearLayers();
+      if (markerLayer) markerLayer.clearLayers();
       houseListEl.innerHTML = "";
 
-      // Keep Kampung autocomplete options and Summary Dashboard in sync
       updateKampungAutocomplete();
       renderSummary();
 
@@ -2021,18 +2542,17 @@
         let marker = null;
         const pinned = hasValidCoords(house);
 
-        if (pinned) {
+        if (pinned && markerLayer) {
           marker = createMarker(house);
           marker.addTo(markerLayer);
         }
 
         const item = document.createElement("div");
         item.className = "house-item";
-
         item.innerHTML = `
           <div>
             <strong>${escapeHtml(house.resident_name)}</strong>
-            <small style="color:#627d98;">(${escapeHtml(house.house_id)})</small>
+            <small style="color:#64748b;">(${escapeHtml(house.house_id)})</small>
           </div>
           <div class="badge-row">${buildStatusBadges(house, true)}</div>
           <div class="house-meta">
@@ -2046,7 +2566,7 @@
         `;
 
         item.addEventListener("click", () => {
-          if (pinned && marker) {
+          if (pinned && marker && map) {
             switchMobileView("map");
             setTimeout(() => {
               map.setView([house.lat, house.lng], 15);
@@ -2063,7 +2583,7 @@
     }
 
     /* =========================================================
-       STEP 9: ADD, EDIT & DELETE (NORMALIZES KAMPUNG NAMES)
+       STEP 10: ADD, EDIT & DELETE HOUSE RECORDS
        ========================================================= */
     document.getElementById("sprayDate").addEventListener("change", (e) => {
       if (e.target.value) document.getElementById("isSprayed").checked = true;
@@ -2103,7 +2623,7 @@
       updateGpsWarningUI();
     }
 
-    window.startEditHouse = function (recordId) {
+    function startEditHouse(recordId) {
       const house = houses.find((h) => h.record_id === recordId);
       if (!house) return;
 
@@ -2132,20 +2652,34 @@
       updateGpsWarningUI();
 
       switchMobileView("form");
-    };
+    }
 
-    window.deleteHouse = function (recordId) {
-      if (!confirm("Delete this house record for the whole team?")) return;
+    async function deleteHouse(recordId) {
+      const house = houses.find((h) => h.record_id === recordId);
+      const label = house ? `${house.resident_name} (${house.house_id})` : "this house";
+
+      const confirmed = await showConfirmModal(
+        "Delete House Record",
+        `Are you sure you want to delete ${label}?`,
+        "Delete",
+        true
+      );
+      if (!confirmed) return;
+
       houses = houses.filter((h) => h.record_id !== recordId);
       queueOperation({ type: "delete", record_id: recordId });
       renderApp();
-      showToast(navigator.onLine ? "Deleted and syncing..." : "Deleted locally (will sync when online).");
+      showToast(
+        isDemoMode
+          ? "Deleted from local preview."
+          : (navigator.onLine ? "Deleted and syncing..." : "Deleted locally (will sync when online).")
+      );
       syncWithSupabase(false);
-    };
+    }
 
     document.getElementById("cancelEditBtn").addEventListener("click", resetFormMode);
 
-    document.getElementById("houseForm").addEventListener("submit", (event) => {
+    document.getElementById("houseForm").addEventListener("submit", async (event) => {
       event.preventDefault();
 
       const editId = document.getElementById("editRecordId").value;
@@ -2154,6 +2688,7 @@
       const parsedLat = latRaw === "" ? null : parseFloat(latRaw);
       const parsedLng = lngRaw === "" ? null : parseFloat(lngRaw);
 
+      // Gentle pre-save warning modal ONLY when coordinates came from low-accuracy GPS (> 20m)
       if (
         Number.isFinite(parsedLat) &&
         Number.isFinite(parsedLng) &&
@@ -2162,15 +2697,16 @@
         capturedGpsAccuracy > GPS_WARN_THRESHOLD_METERS
       ) {
         const roundedAcc = Math.round(capturedGpsAccuracy);
-        const saveAnyway = confirm(
-          `Heads up: Your captured GPS accuracy is \u00B1${roundedAcc} m ` +
-          `(above the ${GPS_WARN_THRESHOLD_METERS} m target).\n\n` +
-          `Click OK to save this house anyway, or Cancel to wait a few seconds for a stronger GPS lock.`
+        const saveAnyway = await showConfirmModal(
+          "Low GPS Accuracy Warning",
+          `Your captured GPS accuracy is \u00B1${roundedAcc} m (above the ${GPS_WARN_THRESHOLD_METERS} m target).\n\n` +
+          `Tap "Save Anyway" to continue, or "Cancel" to wait a few seconds for a stronger GPS signal.`,
+          "Save Anyway",
+          false
         );
         if (!saveAnyway) return;
       }
 
-      // Normalize Kampung name to match existing capitalization and trim extra spaces
       const cleanDistrict = normalizeKampungName(document.getElementById("district").value);
 
       const houseData = {
@@ -2201,7 +2737,7 @@
 
       queueOperation({ type: "upsert", record_id: houseData.record_id, record: houseData });
 
-      if (tempClickMarker) {
+      if (tempClickMarker && map) {
         map.removeLayer(tempClickMarker);
         tempClickMarker = null;
       }
@@ -2209,13 +2745,15 @@
       resetFormMode();
       renderApp();
       showToast(
-        navigator.onLine
-          ? `Saved ${houseData.resident_name} & syncing to Supabase...`
-          : `Saved ${houseData.resident_name} offline (queued for sync).`
+        isDemoMode
+          ? `Saved ${houseData.resident_name} locally!`
+          : (navigator.onLine
+              ? `Saved ${houseData.resident_name} & syncing to Supabase...`
+              : `Saved ${houseData.resident_name} offline (queued for sync).`)
       );
       syncWithSupabase(false);
 
-      if (hasValidCoords(houseData)) {
+      if (hasValidCoords(houseData) && map) {
         switchMobileView("map");
         setTimeout(() => map.setView([houseData.lat, houseData.lng], 15), 180);
       } else {
@@ -2224,7 +2762,7 @@
     });
 
     /* =========================================================
-       STEP 10: CSV IMPORT, HOUSE EXPORT & SUMMARY CSV EXPORT
+       STEP 11: CSV IMPORT (AUTO-MERGES SEPARATE ROWS) & EXPORTS
        ========================================================= */
     function parseCSV(text) {
       const cleaned = text.replace(/^\uFEFF/, "");
@@ -2269,144 +2807,8 @@
       return s === "yes" || s === "true" || s === "1" || s === "y";
     }
 
-    document.getElementById("importBtn").addEventListener("click", () => {
-      document.getElementById("csvFileInput").click();
-    });
-
-    document.getElementById("csvFileInput").addEventListener("change", (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const rows = parseCSV(e.target.result);
-        if (rows.length < 2) {
-          alert("CSV needs a header row and at least one household row.");
-          return;
-        }
-
-        const headers = rows[0].map(normalizeHeader);
-        const findCol = (aliases) => headers.findIndex((h) => aliases.includes(h));
-
-        let nameIdx = findCol(["residentname", "name", "householdname", "owner", "nama"]);
-        let netCountIdx = findCol(["netcount", "nets", "count", "bednets", "bilangankelambu", "kelambu"]);
-        let netSizeIdx = findCol(["netsize", "size", "saizkelambu", "saiz"]);
-
-        const singleIdx = findCol(["singlenets", "netsingle", "single"]);
-        const doubleIdx = findCol(["doublenets", "netdouble", "double"]);
-        const familyIdx = findCol(["familynets", "netfamily", "family"]);
-
-        if (nameIdx === -1 && netCountIdx === -1 && singleIdx === -1 && rows[0].length >= 3) {
-          nameIdx = 0;
-          netCountIdx = 1;
-          netSizeIdx = 2;
-        }
-
-        const idIdx = findCol(["houseid", "id", "houseno"]);
-        const districtIdx = findCol(["districtvillage", "district", "village", "kampung", "location"]);
-        const latIdx = findCol(["latitude", "lat"]);
-        const lngIdx = findCol(["longitude", "lng", "lon", "long"]);
-        const occIdx = findCol(["occupantcount", "occupants", "people"]);
-        const sprayDateIdx = findCol(["spraydate", "irsdate"]);
-        const sprayedIdx = findCol(["sprayed", "issprayed"]);
-        const netsGivenIdx = findCol(["netsgiven", "givennets"]);
-        const followupIdx = findCol(["followup", "needsfollowup"]);
-        const notesIdx = findCol(["notes", "fieldnotes", "remarks"]);
-
-        let defaultDistrict = "Sabah";
-        if (districtIdx === -1) {
-          const inputVillage = prompt(
-            "Enter Village / District name for this imported list:",
-            DEFAULT_KAMPUNGS[0] || "Papar"
-          );
-          if (inputVillage && inputVillage.trim() !== "") {
-            defaultDistrict = normalizeKampungName(inputVillage);
-          }
-        }
-
-        const importedBatch = [];
-        const batchByName = {};
-        let mergedRowsCount = 0;
-
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          const getVal = (idx) => (idx >= 0 && r[idx] !== undefined ? r[idx] : "");
-
-          const residentName = getVal(nameIdx);
-          if (!residentName) continue;
-
-          let netSingle = parseInt(getVal(singleIdx), 10) || 0;
-          let netDouble = parseInt(getVal(doubleIdx), 10) || 0;
-          let netFamily = parseInt(getVal(familyIdx), 10) || 0;
-
-          if (singleIdx === -1 && doubleIdx === -1 && familyIdx === -1) {
-            const countVal = parseInt(getVal(netCountIdx), 10) || 0;
-            const sizeKey = normalizeNetSizeKey(getVal(netSizeIdx));
-            if (sizeKey === "net_single") netSingle += countVal;
-            else if (sizeKey === "net_double") netDouble += countVal;
-            else if (sizeKey === "net_family") netFamily += countVal;
-          }
-
-          const nameKey = residentName.trim().toLowerCase();
-          if (batchByName[nameKey]) {
-            const existing = batchByName[nameKey];
-            existing.net_single += netSingle;
-            existing.net_double += netDouble;
-            existing.net_family += netFamily;
-            if (getTotalNets(existing) > 0) existing.nets_given = true;
-            mergedRowsCount++;
-            continue;
-          }
-
-          const latNum = parseFloat(getVal(latIdx));
-          const lngNum = parseFloat(getVal(lngIdx));
-          const sprayDateVal = getVal(sprayDateIdx) || null;
-          const totalNets = netSingle + netDouble + netFamily;
-          const rowDistrictRaw = getVal(districtIdx);
-
-          const newHouse = {
-            record_id: makeRecordId() + "_" + i,
-            house_id: getVal(idIdx) || `SBH-${String(houses.length + importedBatch.length + 1).padStart(3, "0")}`,
-            resident_name: residentName,
-            district: rowDistrictRaw ? normalizeKampungName(rowDistrictRaw) : defaultDistrict,
-            lat: Number.isFinite(latNum) ? latNum : null,
-            lng: Number.isFinite(lngNum) ? lngNum : null,
-            net_single: netSingle,
-            net_double: netDouble,
-            net_family: netFamily,
-            occupant_count: parseInt(getVal(occIdx), 10) || 0,
-            spray_date: sprayDateVal,
-            is_sprayed: sprayedIdx >= 0 ? parseBool(getVal(sprayedIdx)) : Boolean(sprayDateVal),
-            nets_given: netsGivenIdx >= 0 ? parseBool(getVal(netsGivenIdx)) : totalNets > 0,
-            needs_followup: followupIdx >= 0 ? parseBool(getVal(followupIdx)) : false,
-            notes: getVal(notesIdx) || "",
-            updated_by: currentUser || "import",
-            updated_at: new Date().toISOString()
-          };
-
-          importedBatch.push(newHouse);
-          batchByName[nameKey] = newHouse;
-        }
-
-        importedBatch.forEach((h) => {
-          houses.unshift(h);
-          queueOperation({ type: "upsert", record_id: h.record_id, record: h });
-        });
-
-        document.getElementById("statusFilter").value = "NEEDS_GPS";
-        renderApp();
-
-        const mergeNote = mergedRowsCount > 0 ? ` (merged ${mergedRowsCount} extra net-size row(s))` : "";
-        showToast(`Imported ${importedBatch.length} house(s)${mergeNote}. Syncing...`);
-        syncWithSupabase(false);
-        event.target.value = "";
-      };
-
-      reader.readAsText(file);
-    });
-
-    function downloadCSVFile(filename, csvText) {
-      const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+    function downloadTextFile(filename, content, mimeType = "text/plain;charset=utf-8;") {
+      const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -2417,6 +2819,154 @@
       URL.revokeObjectURL(url);
     }
 
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("csvFileInput").click();
+    });
+
+    document.getElementById("csvFileInput").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const rows = parseCSV(e.target.result);
+          if (rows.length < 2) {
+            showToast("CSV needs a header row and at least one household row.");
+            return;
+          }
+
+          const headers = rows[0].map(normalizeHeader);
+          const findCol = (aliases) => headers.findIndex((h) => aliases.includes(h));
+
+          let nameIdx = findCol(["residentname", "name", "householdname", "owner", "nama"]);
+          let netCountIdx = findCol(["netcount", "nets", "count", "bednets", "bilangankelambu", "kelambu"]);
+          let netSizeIdx = findCol(["netsize", "size", "saizkelambu", "saiz"]);
+
+          const singleIdx = findCol(["singlenets", "netsingle", "single"]);
+          const doubleIdx = findCol(["doublenets", "netdouble", "double"]);
+          const familyIdx = findCol(["familynets", "netfamily", "family"]);
+
+          if (nameIdx === -1 && netCountIdx === -1 && singleIdx === -1 && rows[0].length >= 3) {
+            nameIdx = 0;
+            netCountIdx = 1;
+            netSizeIdx = 2;
+          }
+
+          const idIdx = findCol(["houseid", "id", "houseno"]);
+          const districtIdx = findCol(["districtvillage", "district", "village", "kampung", "location"]);
+          const latIdx = findCol(["latitude", "lat"]);
+          const lngIdx = findCol(["longitude", "lng", "lon", "long"]);
+          const occIdx = findCol(["occupantcount", "occupants", "people"]);
+          const sprayDateIdx = findCol(["spraydate", "irsdate"]);
+          const sprayedIdx = findCol(["sprayed", "issprayed"]);
+          const netsGivenIdx = findCol(["netsgiven", "givennets"]);
+          const followupIdx = findCol(["followup", "needsfollowup"]);
+          const notesIdx = findCol(["notes", "fieldnotes", "remarks"]);
+
+          let defaultDistrict = "Sabah";
+          if (districtIdx === -1) {
+            const inputVillage = await showInputModal(
+              "Default Kampung for CSV Import",
+              "Your CSV does not have a Kampung column. Enter the Village / District name to apply to this batch:",
+              DEFAULT_KAMPUNGS[0] || "Papar"
+            );
+            if (inputVillage === null) {
+              event.target.value = "";
+              return;
+            }
+            if (inputVillage.trim() !== "") {
+              defaultDistrict = normalizeKampungName(inputVillage);
+            }
+          }
+
+          const importedBatch = [];
+          const batchByName = {};
+          let mergedRowsCount = 0;
+
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            const getVal = (idx) => (idx >= 0 && r[idx] !== undefined ? r[idx] : "");
+
+            const residentName = getVal(nameIdx);
+            if (!residentName) continue;
+
+            let netSingle = parseInt(getVal(singleIdx), 10) || 0;
+            let netDouble = parseInt(getVal(doubleIdx), 10) || 0;
+            let netFamily = parseInt(getVal(familyIdx), 10) || 0;
+
+            if (singleIdx === -1 && doubleIdx === -1 && familyIdx === -1) {
+              const countVal = parseInt(getVal(netCountIdx), 10) || 0;
+              const sizeKey = normalizeNetSizeKey(getVal(netSizeIdx));
+              if (sizeKey === "net_single") netSingle += countVal;
+              else if (sizeKey === "net_double") netDouble += countVal;
+              else if (sizeKey === "net_family") netFamily += countVal;
+            }
+
+            // Combine separate rows belonging to the same resident name into one house
+            const nameKey = residentName.trim().toLowerCase();
+            if (batchByName[nameKey]) {
+              const existing = batchByName[nameKey];
+              existing.net_single += netSingle;
+              existing.net_double += netDouble;
+              existing.net_family += netFamily;
+              if (getTotalNets(existing) > 0) existing.nets_given = true;
+              mergedRowsCount++;
+              continue;
+            }
+
+            const latNum = parseFloat(getVal(latIdx));
+            const lngNum = parseFloat(getVal(lngIdx));
+            const sprayDateVal = getVal(sprayDateIdx) || null;
+            const totalNets = netSingle + netDouble + netFamily;
+            const rowDistrictRaw = getVal(districtIdx);
+
+            const newHouse = {
+              record_id: makeRecordId() + "_" + i,
+              house_id: getVal(idIdx) || `SBH-${String(houses.length + importedBatch.length + 1).padStart(3, "0")}`,
+              resident_name: residentName,
+              district: rowDistrictRaw ? normalizeKampungName(rowDistrictRaw) : defaultDistrict,
+              lat: Number.isFinite(latNum) ? latNum : null,
+              lng: Number.isFinite(lngNum) ? lngNum : null,
+              net_single: netSingle,
+              net_double: netDouble,
+              net_family: netFamily,
+              occupant_count: parseInt(getVal(occIdx), 10) || 0,
+              spray_date: sprayDateVal,
+              is_sprayed: sprayedIdx >= 0 ? parseBool(getVal(sprayedIdx)) : Boolean(sprayDateVal),
+              nets_given: netsGivenIdx >= 0 ? parseBool(getVal(netsGivenIdx)) : totalNets > 0,
+              needs_followup: followupIdx >= 0 ? parseBool(getVal(followupIdx)) : false,
+              notes: getVal(notesIdx) || "",
+              updated_by: currentUser || "import",
+              updated_at: new Date().toISOString()
+            };
+
+            importedBatch.push(newHouse);
+            batchByName[nameKey] = newHouse;
+          }
+
+          importedBatch.forEach((h) => {
+            houses.unshift(h);
+            queueOperation({ type: "upsert", record_id: h.record_id, record: h });
+          });
+
+          document.getElementById("statusFilter").value = "NEEDS_GPS";
+          renderApp();
+
+          const mergeNote = mergedRowsCount > 0 ? ` (merged ${mergedRowsCount} extra net row(s))` : "";
+          showToast(`Imported ${importedBatch.length} house(s)${mergeNote}.`);
+          syncWithSupabase(false);
+        } catch (err) {
+          console.error("CSV import error:", err);
+          showToast("Could not parse CSV file. Please check formatting.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+
+      reader.readAsText(file);
+    });
+
     document.getElementById("templateBtn").addEventListener("click", () => {
       const template = [
         "Resident Name,Net Count,Net Size",
@@ -2425,7 +2975,7 @@
         "Pn. Siti Aminah,2,Family",
         "En. Peter Mojuntin,1,Single"
       ].join("\n");
-      downloadCSVFile("sabah_3col_template.csv", template);
+      downloadTextFile("sabah_3col_template.csv", template, "text/csv;charset=utf-8;");
     });
 
     document.getElementById("exportBtn").addEventListener("click", () => {
@@ -2459,10 +3009,9 @@
       ]);
 
       const csvText = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-      downloadCSVFile("sabah_malaria_houses.csv", csvText);
+      downloadTextFile("sabah_malaria_houses.csv", csvText, "text/csv;charset=utf-8;");
     });
 
-    // Exports the Kampung Summary CSV including the active Report Period
     document.getElementById("exportSummaryBtn").addEventListener("click", () => {
       const stats = getKampungStats();
       const headers = [
@@ -2495,33 +3044,236 @@
       });
 
       const csvText = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-      downloadCSVFile("sabah_kampung_summary.csv", csvText);
+      downloadTextFile("sabah_kampung_summary.csv", csvText, "text/csv;charset=utf-8;");
     });
 
     /* =========================================================
-       STEP 11: MAP CLICK, GPS CAPTURE & NAVIGATION EVENTS
+       STEP 12: REBUILD & DEPLOYMENT KIT (sw.js / manifest / SQL)
+       Lets you download all companion files cleanly in 1 click!
        ========================================================= */
-    map.on("click", (event) => {
-      const { lat, lng } = event.latlng;
-      document.getElementById("lat").value = lat.toFixed(5);
-      document.getElementById("lng").value = lng.toFixed(5);
+    const REBUILT_SW_JS = `/* =========================================================
+   SERVICE WORKER (v10): Offline Support + Supabase Pass-Through
+   ========================================================= */
 
-      coordsSource = "map";
-      capturedGpsAccuracy = null;
-      updateGpsWarningUI();
+const APP_CACHE = "sabah-malaria-app-v10";
+const TILE_CACHE = "sabah-malaria-tiles-v1";
 
-      if (tempClickMarker) map.removeLayer(tempClickMarker);
-      tempClickMarker = L.circleMarker([lat, lng], {
-        radius: 8,
-        color: "#2b6cb0",
-        fillColor: "#63b3ed",
-        fillOpacity: 0.7,
-        dashArray: "4"
-      }).addTo(map);
+const APP_FILES = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css",
+  "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+];
 
-      setDesktopSidebar("form");
-      showToast("Coordinates picked! Open '+ Add' to save.");
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(APP_CACHE).then((cache) => cache.addAll(APP_FILES))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== APP_CACHE && key !== TILE_CACHE)
+          .map((oldKey) => caches.delete(oldKey))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  const url = event.request.url;
+
+  // Never cache live Supabase API / Auth requests
+  if (url.includes(".supabase.co")) {
+    return;
+  }
+
+  // Esri Map Tiles -> Cache first, then network
+  if (url.includes("server.arcgisonline.com")) {
+    event.respondWith(
+      caches.open(TILE_CACHE).then(async (cache) => {
+        const cachedTile = await cache.match(event.request);
+        if (cachedTile) return cachedTile;
+
+        try {
+          const networkResponse = await fetch(event.request);
+          if (networkResponse.ok || networkResponse.type === "opaque") {
+            cache.put(event.request, networkResponse.clone());
+          }
+          return networkResponse;
+        } catch {
+          return new Response("", { status: 404 });
+        }
+      })
+    );
+    return;
+  }
+
+  // App files -> Network first, fall back to cache when offline
+  event.respondWith(
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse.ok && event.request.method === "GET") {
+          const copy = networkResponse.clone();
+          caches.open(APP_CACHE).then((cache) => cache.put(event.request, copy));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
+  );
+});
+`;
+
+    const REBUILT_MANIFEST_JSON = JSON.stringify({
+      name: "Sabah Malaria Control - House Locator",
+      short_name: "Sabah Malaria",
+      description: "Offline-ready house locator, net tracker, and Kampung summary for Sabah Malaria Control.",
+      start_url: "./",
+      scope: "./",
+      display: "standalone",
+      background_color: "#f1f5f9",
+      theme_color: "#143d2c"
+    }, null, 2);
+
+    const REBUILT_SUPABASE_SQL = `-- =========================================================
+-- SUPABASE / POSTGRESQL SETUP: Sabah Malaria Control App
+-- Includes Table Schema, Indexes, Grants & Row Level Security
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS public.houses (
+  record_id       TEXT PRIMARY KEY,
+  house_id        TEXT NOT NULL,
+  resident_name   TEXT NOT NULL,
+  district        TEXT NOT NULL DEFAULT 'Sabah',
+  lat             DOUBLE PRECISION,
+  lng             DOUBLE PRECISION,
+
+  -- Multiple bed net sizes per house (Single, Double, Family only)
+  net_single      INTEGER NOT NULL DEFAULT 0 CHECK (net_single >= 0),
+  net_double      INTEGER NOT NULL DEFAULT 0 CHECK (net_double >= 0),
+  net_family      INTEGER NOT NULL DEFAULT 0 CHECK (net_family >= 0),
+
+  occupant_count  INTEGER NOT NULL DEFAULT 0 CHECK (occupant_count >= 0),
+  spray_date      DATE,
+
+  -- Combined control program statuses
+  is_sprayed      BOOLEAN NOT NULL DEFAULT FALSE,
+  nets_given      BOOLEAN NOT NULL DEFAULT FALSE,
+  needs_followup  BOOLEAN NOT NULL DEFAULT FALSE,
+
+  notes           TEXT DEFAULT '',
+  updated_by      TEXT,
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_houses_district ON public.houses (district);
+CREATE INDEX IF NOT EXISTS idx_houses_statuses ON public.houses (is_sprayed, nets_given, needs_followup);
+
+-- Door 1: Grant table-level privileges to signed-in users ONLY
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.houses TO authenticated;
+REVOKE ALL ON TABLE public.houses FROM anon;
+
+-- Door 2: Enable Row Level Security (RLS)
+ALTER TABLE public.houses ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Team members can read houses" ON public.houses;
+CREATE POLICY "Team members can read houses"
+  ON public.houses FOR SELECT TO authenticated USING (true);
+
+DROP POLICY IF EXISTS "Team members can insert houses" ON public.houses;
+CREATE POLICY "Team members can insert houses"
+  ON public.houses FOR INSERT TO authenticated WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Team members can update houses" ON public.houses;
+CREATE POLICY "Team members can update houses"
+  ON public.houses FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Team members can delete houses" ON public.houses;
+CREATE POLICY "Team members can delete houses"
+  ON public.houses FOR DELETE TO authenticated USING (true);
+`;
+
+    function openDeployModal() {
+      document.getElementById("cfgSupabaseUrl").value = activeSupabaseUrl;
+      document.getElementById("cfgSupabaseKey").value = activeSupabaseKey;
+      document.getElementById("deployModal").classList.add("open");
+    }
+
+    document.getElementById("deployBtn").addEventListener("click", openDeployModal);
+    document.getElementById("loginDeployBtn").addEventListener("click", openDeployModal);
+    document.getElementById("closeDeployBtn").addEventListener("click", () => {
+      document.getElementById("deployModal").classList.remove("open");
     });
+
+    document.getElementById("dlSwBtn").addEventListener("click", () => {
+      downloadTextFile("sw.js", REBUILT_SW_JS, "application/javascript;charset=utf-8;");
+      showToast("Downloaded sw.js (v10)!");
+    });
+
+    document.getElementById("dlManifestBtn").addEventListener("click", () => {
+      downloadTextFile("manifest.json", REBUILT_MANIFEST_JSON, "application/json;charset=utf-8;");
+      showToast("Downloaded manifest.json!");
+    });
+
+    document.getElementById("dlSqlBtn").addEventListener("click", () => {
+      downloadTextFile("supabase_setup.sql", REBUILT_SUPABASE_SQL, "text/plain;charset=utf-8;");
+      showToast("Downloaded supabase_setup.sql!");
+    });
+
+    document.getElementById("saveSupabaseCfgBtn").addEventListener("click", () => {
+      const url = document.getElementById("cfgSupabaseUrl").value.trim();
+      const key = document.getElementById("cfgSupabaseKey").value.trim();
+
+      if (!url.startsWith("https://") || key.length < 16) {
+        showToast("Please enter a valid https:// Supabase URL and Publishable Key.");
+        return;
+      }
+
+      activeSupabaseUrl = url;
+      activeSupabaseKey = key;
+      localStorage.setItem(CFG_URL_KEY, url);
+      localStorage.setItem(CFG_KEY_KEY, key);
+
+      rebuildSupabaseClient();
+      document.getElementById("deployModal").classList.remove("open");
+      showToast("Supabase keys saved! You can now sign in with your team account.");
+      initAuth();
+    });
+
+    /* =========================================================
+       STEP 13: MAP INTERACTION, GPS CAPTURE, OFFLINE TILES & SW
+       ========================================================= */
+    if (map) {
+      map.on("click", (event) => {
+        const { lat, lng } = event.latlng;
+        document.getElementById("lat").value = lat.toFixed(5);
+        document.getElementById("lng").value = lng.toFixed(5);
+
+        coordsSource = "map";
+        capturedGpsAccuracy = null;
+        updateGpsWarningUI();
+
+        if (tempClickMarker) map.removeLayer(tempClickMarker);
+        tempClickMarker = L.circleMarker([lat, lng], {
+          radius: 8,
+          color: "#2563eb",
+          fillColor: "#60a5fa",
+          fillOpacity: 0.7,
+          dashArray: "4"
+        }).addTo(map);
+
+        setDesktopSidebar("form");
+        showToast("Coordinates picked from map! Open '+ Add' to save.");
+      });
+    }
 
     function applyCapturedGps(lat, lng, accuracy) {
       document.getElementById("lat").value = lat.toFixed(5);
@@ -2530,7 +3282,7 @@
       capturedGpsAccuracy = accuracy;
       updateGpsWarningUI();
 
-      map.setView([lat, lng], 16);
+      if (map) map.setView([lat, lng], 16);
       updateLiveUserMarker(lat, lng, accuracy);
 
       const roundedAcc = Math.round(accuracy);
@@ -2543,7 +3295,7 @@
 
     document.getElementById("gpsBtn").addEventListener("click", () => {
       if (!navigator.geolocation) {
-        alert("GPS is not supported on this browser.");
+        showToast("GPS is not supported on this browser.");
         return;
       }
 
@@ -2558,7 +3310,7 @@
           applyCapturedGps(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
         },
         () => {
-          alert("Could not get GPS. Please allow location access in your browser settings.");
+          showToast("Could not get GPS. Please allow location access in browser settings.");
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
@@ -2568,20 +3320,18 @@
     document.getElementById("statusFilter").addEventListener("change", renderApp);
     document.getElementById("summarySearchInput").addEventListener("input", renderSummary);
 
-    // Mobile bottom navigation tabs
+    // Mobile tabs
     document.getElementById("tabMap").addEventListener("click", () => switchMobileView("map"));
     document.getElementById("tabForm").addEventListener("click", () => switchMobileView("form"));
     document.getElementById("tabList").addEventListener("click", () => switchMobileView("list"));
     document.getElementById("tabSummary").addEventListener("click", () => switchMobileView("summary"));
 
-    // Desktop sidebar navigation tabs
+    // Desktop sidebar tabs
     document.getElementById("deskTabSummary").addEventListener("click", () => setDesktopSidebar("summary"));
     document.getElementById("deskTabForm").addEventListener("click", () => setDesktopSidebar("form"));
     document.getElementById("deskTabList").addEventListener("click", () => setDesktopSidebar("list"));
 
-    /* =========================================================
-       STEP 12: OFFLINE MAP TILE SAVER, ONLINE MONITOR & SW
-       ========================================================= */
+    // Offline Map Tile Pre-Cacher
     function latLngToTile(lat, lng, zoom) {
       const n = Math.pow(2, zoom);
       const x = Math.floor(((lng + 180) / 360) * n);
@@ -2595,8 +3345,9 @@
     document.getElementById("cacheMapBtn").addEventListener("click", async () => {
       const statusBox = document.getElementById("cacheStatus");
 
+      if (!map) return;
       if (!("caches" in window)) {
-        alert("Offline map caching requires opening this app via GitHub Pages (HTTPS) or localhost.");
+        showToast("Offline map caching requires GitHub Pages (HTTPS) or localhost.");
         return;
       }
       if (!navigator.onLine) {
@@ -2633,24 +3384,30 @@
       statusBox.style.display = "block";
       statusBox.textContent = `Saving 0 / ${urlsToCache.length} tiles...`;
 
-      const cache = await caches.open(TILE_CACHE_NAME);
-      let savedCount = 0;
+      try {
+        const cache = await caches.open(TILE_CACHE_NAME);
+        let savedCount = 0;
 
-      for (const url of urlsToCache) {
-        try {
-          const existing = await cache.match(url);
-          if (!existing) {
-            const response = await fetch(url, { mode: "no-cors" });
-            await cache.put(url, response);
+        for (const url of urlsToCache) {
+          try {
+            const existing = await cache.match(url);
+            if (!existing) {
+              const response = await fetch(url, { mode: "no-cors" });
+              await cache.put(url, response);
+            }
+            savedCount++;
+            statusBox.textContent = `Saving ${savedCount} / ${urlsToCache.length} tiles...`;
+          } catch {
+            // Skip individual tile errors silently
           }
-          savedCount++;
-          statusBox.textContent = `Saving ${savedCount} / ${urlsToCache.length} tiles...`;
-        } catch {
-          // Skip individual tile errors silently
         }
+
+        statusBox.textContent = `Saved ${savedCount} map tiles for offline use!`;
+      } catch (err) {
+        console.error("Tile cache error:", err);
+        statusBox.textContent = "Could not save tiles on this browser.";
       }
 
-      statusBox.textContent = `Saved ${savedCount} map tiles for offline use!`;
       setTimeout(() => { statusBox.style.display = "none"; }, 4000);
     });
 
@@ -2659,7 +3416,7 @@
       if (navigator.onLine) {
         badge.textContent = "Online";
         badge.classList.remove("offline");
-        if (syncQueue.length > 0 && currentUser) {
+        if (!isDemoMode && syncQueue.length > 0 && currentUser) {
           syncWithSupabase(true);
         }
       } else {
@@ -2679,6 +3436,7 @@
       });
     }
 
+    // Boot application
     updateSyncButton();
     renderApp();
     initAuth();
